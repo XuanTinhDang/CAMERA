@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <title>Cài đặt camera</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="setup-page">
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+        <path fill="#e8463a" d="M4 6h11a2 2 0 0 1 2 2v1.5l3.4-2.3A1 1 0 0 1 22 8v8a1 1 0 0 1-1.6.8L17 14.5V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/>
+      </svg>
+      <span class="brand-name">CAMERA</span>
+      <span class="brand-sub">Cài đặt camera</span>
+    </div>
+    <div class="topbar-right">
+      <a class="link-btn" href="/">&larr; Xem camera</a>
+      <span id="userName" class="user-name"></span>
+      <button id="btnLogout" class="link-btn">Đăng xuất</button>
+    </div>
+  </header>
+
+  <main class="setup-main">
+    <div id="denied" class="setup-denied" hidden>
+      Tài khoản của bạn không có quyền cài đặt camera. Liên hệ quản trị (nhóm <b>GROUPADMIN</b>).
+    </div>
+
+    <section id="panel" class="setup-panel" hidden>
+      <div class="setup-toolbar">
+        <input id="search" type="search" placeholder="Tìm theo tên, IP, mô tả..." autocomplete="off" />
+        <select id="filterView"><option value="">Tất cả vị trí</option></select>
+        <select id="filterStatus">
+          <option value="">Tất cả trạng thái</option>
+          <option value="1">Đang hoạt động</option>
+          <option value="0">Đã tắt</option>
+        </select>
+        <span id="count" class="setup-count"></span>
+        <button id="btnRefresh" class="btn">Tải lại</button>
+        <button id="btnAdd" class="btn btn-primary">+ Thêm camera</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="setup-table">
+          <thead>
+            <tr>
+              <th>Id</th>
+              <th>Tên camera</th>
+              <th>Địa chỉ</th>
+              <th>Loại</th>
+              <th>Vị trí</th>
+              <th>Trạng thái</th>
+              <th>Mô tả</th>
+              <th>Sửa lần cuối</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Form thêm / sửa -->
+  <div id="modal" class="modal" hidden>
+    <form id="form" class="modal-box" novalidate>
+      <div class="modal-head">
+        <h2 id="formTitle">Thêm camera</h2>
+        <button type="button" class="modal-close" data-close>&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <label class="span-2"><span>Tên camera <em>*</em></span>
+            <input name="name" maxlength="50" placeholder="VD: LPN_Front_In" />
+            <small class="field-error" data-for="name"></small>
+          </label>
+          <label class="span-2">Mô tả
+            <input name="description" maxlength="250" placeholder="VD: Camera nhận dạng biển số cân vào trước" />
+            <small class="field-error" data-for="description"></small>
+          </label>
+          <label><span>Địa chỉ IP <em>*</em></span>
+            <input name="ip" maxlength="50" placeholder="172.16.23.xx" />
+            <small class="field-error" data-for="ip"></small>
+          </label>
+          <label>Cổng RTSP
+            <input name="port" type="number" min="1" max="65535" value="554" />
+            <small class="field-error" data-for="port"></small>
+          </label>
+          <label>Tài khoản camera
+            <input name="username" maxlength="50" autocomplete="off" value="admin" />
+            <small class="field-error" data-for="username"></small>
+          </label>
+          <label>Mật khẩu camera
+            <input name="password" type="password" maxlength="50" autocomplete="new-password" />
+            <small class="field-hint" id="pwHint"></small>
+            <small class="field-error" data-for="password"></small>
+          </label>
+          <label><span>Loại camera <em>*</em></span>
+            <select name="camType"></select>
+            <small class="field-error" data-for="camType"></small>
+          </label>
+          <label><span>Vị trí <em>*</em></span>
+            <select name="viewType"></select>
+            <small class="field-error" data-for="viewType"></small>
+          </label>
+          <label class="check span-2">
+            <input name="active" type="checkbox" checked /> Đang hoạt động (hiện trên trang xem camera)
+          </label>
+        </div>
+
+        <div class="test-box">
+          <div class="test-head">
+            <button type="button" id="btnTest" class="btn">Kiểm tra kết nối</button>
+            <span id="testResult" class="test-result"></span>
+          </div>
+          <img id="testImg" alt="" hidden />
+          <small class="field-hint" id="rtspHint"></small>
+        </div>
+
+        <div id="formError" class="form-error" hidden></div>
+      </div>
+      <div class="modal-foot">
+        <span id="formMeta" class="form-meta"></span>
+        <button type="button" class="btn" data-close>Huỷ</button>
+        <button type="submit" id="btnSave" class="btn btn-primary">Lưu</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Xác nhận xoá -->
+  <div id="confirm" class="modal" hidden>
+    <div class="modal-box modal-small">
+      <div class="modal-head">
+        <h2>Xoá camera?</h2>
+        <button type="button" class="modal-close" data-close>&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmText"></p>
+        <p class="warn">Bảng <b>SWSCamera</b> cũng được phần mềm cân sử dụng. Nếu chỉ muốn ẩn camera,
+          hãy <b>Sửa → bỏ chọn "Đang hoạt động"</b> thay vì xoá.</p>
+        <div id="confirmError" class="form-error" hidden></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close>Huỷ</button>
+        <button type="button" id="btnConfirmDelete" class="btn btn-danger">Xoá</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="js/setup.js"></script>
+</body>
+</html>

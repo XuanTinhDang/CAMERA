@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Camera" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <title>Giám sát Camera</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <button id="btnDrawer" class="icon-btn only-compact" title="Danh sách camera" aria-label="Danh sách camera">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </button>
+    <div class="brand">
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+        <path fill="#e8463a" d="M4 6h11a2 2 0 0 1 2 2v1.5l3.4-2.3A1 1 0 0 1 22 8v8a1 1 0 0 1-1.6.8L17 14.5V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/>
+      </svg>
+      <span class="brand-name">CAMERA</span>
+      <span class="brand-sub">Hệ thống giám sát trạm cân</span>
+    </div>
+    <div class="topbar-right">
+      <span id="clock" class="clock"></span>
+      <button id="btnMenu" class="icon-btn only-phone" title="Menu" aria-label="Menu">
+        <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>
+      </button>
+      <div id="topMenu" class="top-menu">
+        <span id="userName" class="user-name"></span>
+        <button id="btnReload" class="link-btn" title="Tải lại danh sách camera từ database">Tải lại danh sách</button>
+        <a id="lnkSetup" class="link-btn" href="setup.html" hidden>Cài đặt camera</a>
+        <button id="btnLogout" class="link-btn">Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div id="drawerBackdrop" class="drawer-backdrop"></div>
+    <aside class="sidebar">
+      <div class="search">
+        <input id="search" type="search" placeholder="Tên camera hoặc địa chỉ IP" autocomplete="off" />
+      </div>
+      <div id="tree" class="tree"></div>
+      <div id="dbError" class="db-error" hidden></div>
+    </aside>
+
+    <main class="main">
+      <div class="view-title">
+        <span id="viewTitle">Tất cả camera</span>
+        <span id="viewHint" class="hint"></span>
+      </div>
+      <div id="grid" class="grid"></div>
+      <footer class="toolbar">
+        <div class="tool-group" id="layoutButtons">
+          <button class="tool" data-layout="list" title="Danh sách (cuộn dọc)"></button>
+          <button class="tool" data-layout="1" title="1 khung hình"></button>
+          <button class="tool" data-layout="4" title="4 khung hình"></button>
+          <button class="tool" data-layout="9" title="9 khung hình"></button>
+          <button class="tool" data-layout="16" title="16 khung hình"></button>
+        </div>
+        <div class="tool-group">
+          <button class="tool" id="btnHD" title="Chất lượng cao (luồng chính) cho ô đang chọn">HD</button>
+          <button class="tool" id="btnSnap" title="Chụp ảnh ô đang chọn">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4H9zm3 5a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></svg>
+          </button>
+          <button class="tool" id="btnRefresh" title="Kết nối lại tất cả">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M17.6 6.4A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.8-4.2L13 11h7V4l-2.4 2.4z"/></svg>
+          </button>
+          <button class="tool" id="btnStop" title="Dừng tất cả">
+            <svg viewBox="0 0 24 24" width="16" height="16"><rect x="5" y="5" width="14" height="14" rx="1.5" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <div class="tool-status" id="status"></div>
+        <div class="tool-group">
+          <button class="tool" id="btnFull" title="Toàn màn hình">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M4 4h6v2H6v4H4V4zm10 0h6v6h-2V6h-4V4zM4 14h2v4h4v2H4v-6zm14 0h2v6h-6v-2h4v-4z"/></svg>
+          </button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

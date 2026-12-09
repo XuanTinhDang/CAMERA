@@ -1,0 +1,19 @@
+{
+  "name": "camera-api",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "API xem camera RTSP từ database Camera (giao diện ở ../APS)",
+  "dependencies": {
+    "express": "^5.3.0",
+    "ffmpeg-static": "^5.3.0",
+    "mssql": "^12.7.13",
+    "swagger-ui-express": "^5.0.1",
+    "ws": "^8.22.0"
+  }
+}
