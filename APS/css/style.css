@@ -519,7 +519,7 @@ body { height: 100dvh; } /* trình duyệt điện thoại: tính cả thanh đ�
   .toolbar { min-height: 0; }
   .tool-group { border: 0; padding: 0; gap: 3px; }
   .tool { min-width: 36px; height: 36px; padding: 0 7px; }
-  .toolbar [data-layout="9"], .toolbar [data-layout="16"] { display: none; }
+  .toolbar [data-layout="9"], .toolbar [data-layout="16"], .toolbar [data-layout="24"] { display: none; }
   .cell .label { font-size: 11px; max-width: calc(100% - 16px); }
   input, select, textarea { font-size: 16px; } /* iPhone không tự phóng to khi chạm vào ô nhập */
 }

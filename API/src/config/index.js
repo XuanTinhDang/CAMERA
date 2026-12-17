@@ -1,10 +1,12 @@
 // Cấu hình ứng dụng xem camera. Có thể ghi đè bằng biến môi trường.
 const path = require('path');
+const { getDatabaseConfig } = require('./secrets');
 
 const API_ROOT = path.resolve(__dirname, '../..');
 
 module.exports = {
   port: Number(process.env.PORT) || 80,
+  lanCidrs: (process.env.CAMERA_LAN_CIDR || '172.16.27.0/24,172.16.21.0/24').split(','),
 
   paths: {
     root: API_ROOT,
@@ -13,17 +15,8 @@ module.exports = {
     sessionSecret: path.join(API_ROOT, '.session-secret'),
   },
 
-  db: {
-    user: process.env.DB_USER || 'sa',
-    password: process.env.DB_PASSWORD || 'Thuannhat@ias',
-    server: process.env.DB_SERVER || 'localhost',
-    // Instance SQLEXPRESS được kết nối qua cổng cố định 1433.
-    // Không dùng instanceName vì dịch vụ SQL Server Browser không chạy trên máy này.
-    port: Number(process.env.DB_PORT) || 1433,
-    database: process.env.DB_NAME || 'Camera',
-    // useUTC: false — cột datetime (AddDate, EditDate...) lưu giờ Việt Nam bằng GETDATE(), không phải UTC
-    options: { encrypt: false, trustServerCertificate: true, useUTC: false },
-    pool: { max: 5, min: 0, idleTimeoutMillis: 30000 },
+  get db() {
+    return getDatabaseConfig();
   },
 
   // Trang cài đặt camera (thêm/sửa/xoá dbo.SWSCamera): chỉ các nhóm GroupUser này được dùng

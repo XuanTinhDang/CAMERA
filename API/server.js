@@ -1,5 +1,6 @@
 // Điểm khởi động API xem camera
 const http = require('http');
+const { BlockList } = require('node:net');
 const config = require('./src/config');
 const { createApp } = require('./src/app');
 const { attachStreamWs } = require('./src/ws/stream.ws');
@@ -7,6 +8,18 @@ const cameraService = require('./src/services/camera.service');
 const streamService = require('./src/services/stream.service');
 
 const server = http.createServer(createApp());
+const allowedPeers = new BlockList();
+allowedPeers.addSubnet('127.0.0.0', 8);
+for (const cidr of config.lanCidrs) {
+  const [address, prefix] = cidr.trim().split('/');
+  allowedPeers.addSubnet(address, Number(prefix));
+}
+
+// Lọc địa chỉ của kết nối TCP cho cả HTTP và WebSocket.
+server.prependListener('connection', (socket) => {
+  const peerAddress = socket.remoteAddress;
+  if (!peerAddress || !allowedPeers.check(peerAddress)) socket.destroy();
+});
 attachStreamWs(server);
 
 server.on('error', (err) => {
@@ -24,7 +37,6 @@ server.on('error', (err) => {
   process.exit(1);
 });
 
-// Lắng nghe 0.0.0.0 để báo lỗi ngay nếu cổng IPv4 đã bị chương trình khác chiếm
 server.listen(config.port, '0.0.0.0', () => {
   console.log(`Camera viewer: http://localhost:${config.port}`);
   console.log(`Giao diện web: ${config.paths.web}`);

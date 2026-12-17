@@ -1,11 +1,20 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import sql from 'mssql';
 
 let getPool: typeof import('./index.js').getPool;
 
 beforeEach(async () => {
+  vi.stubEnv('DB_SERVER', 'localhost');
+  vi.stubEnv('DB_NAME', 'camera-test');
+  vi.stubEnv('DB_USER', 'test-user');
+  vi.stubEnv('DB_PASSWORD', 'test-password');
   vi.resetModules();
   ({ getPool } = await import('./index.js'));
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
 });
 
 describe('database connection pool', () => {

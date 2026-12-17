@@ -5,10 +5,16 @@ const gridEl = $('#grid');
 const treeEl = $('#tree');
 const statusEl = $('#status');
 
-const LAYOUTS = [1, 4, 9, 16];
+const LAYOUTS = [1, 4, 9, 16, 24];
+const MAX_CELLS = LAYOUTS[LAYOUTS.length - 1];
+
+function layoutColumns(count) {
+  return count === 24 ? 6 : Math.sqrt(count);
+}
+
 const state = {
   cameras: [],
-  layout: 9, // 1 | 4 | 9 | 16 | 'list' (cuộn dọc, dùng cho điện thoại / máy tính bảng)
+  layout: 9, // Số ô của lưới hoặc 'list' (cuộn dọc)
   cells: [], // [{ camId, hd, player, el, onScreen }]
   selected: 0,
   maximized: null, // chỉ số ô đang phóng to
@@ -110,7 +116,7 @@ function camById(id) {
 function buildGrid() {
   gridEl.innerHTML = '';
   state.cells = [];
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < MAX_CELLS; i++) {
     const el = document.createElement('div');
     el.className = 'cell';
     el.innerHTML = `
@@ -189,7 +195,7 @@ function isList() {
 
 // Số ô đang dùng của bố cục hiện tại
 function slotCount() {
-  return state.layout === 'list' ? 16 : state.layout;
+  return state.layout === 'list' ? state.cells.length : state.layout;
 }
 
 function shouldPlay(cell) {
@@ -214,9 +220,11 @@ function applyLayout() {
     gridEl.style.gridTemplateColumns = '';
     gridEl.style.gridTemplateRows = '';
   } else {
-    const cols = Math.sqrt(state.maximized !== null ? 1 : state.layout);
+    const count = state.maximized !== null ? 1 : state.layout;
+    const cols = layoutColumns(count);
+    const rows = count / cols;
     gridEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
-    gridEl.style.gridTemplateRows = `repeat(${cols}, minmax(0, 1fr))`;
+    gridEl.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
   }
   state.cells.forEach((cell, i) => {
     let visible;
@@ -362,13 +370,13 @@ function defaultLayout(n) {
   if (n <= 1) return 1;
   if (mqPhone.matches) return 'list';
   if (mqCompact.matches) return n <= 4 ? 4 : 'list';
-  return LAYOUTS.find((l) => l >= n) || 16;
+  return LAYOUTS.find((l) => l >= n) ?? MAX_CELLS;
 }
 
 function showCameras(list, title) {
   state.maximized = null;
   state.layout = defaultLayout(list.length);
-  for (let i = 0; i < 16; i++) setCell(i, list[i] ? list[i].id : null);
+  state.cells.forEach((_, i) => setCell(i, list[i]?.id ?? null));
   $('#viewTitle').textContent = title;
   selectCell(0);
   applyLayout();
@@ -487,7 +495,7 @@ function showInList(id) {
   let i = state.cells.findIndex((c) => String(c.camId) === String(id));
   if (i === -1) {
     i = state.cells.findIndex((c) => !c.camId);
-    if (i === -1) i = state.selected; // đủ 16 camera: thay ô đang chọn
+    if (i === -1) i = state.selected; // danh sách đã đầy: thay ô đang chọn
     setCell(i, id);
   }
   if (state.maximized !== null && state.maximized !== i) toggleMaximize(state.maximized);
@@ -550,13 +558,15 @@ function layoutIcon(n) {
   if (n === 'list') {
     return '<svg viewBox="0 0 16 16" width="16" height="16"><rect x="0" y="0" width="16" height="4.5" rx="0.8" fill="currentColor"/><rect x="0" y="5.75" width="16" height="4.5" rx="0.8" fill="currentColor"/><rect x="0" y="11.5" width="16" height="4.5" rx="0.8" fill="currentColor"/></svg>';
   }
-  const k = Math.sqrt(n);
+  const cols = layoutColumns(n);
+  const rows = n / cols;
   const gap = 1.5;
-  const size = (16 - gap * (k - 1)) / k;
+  const width = (16 - gap * (cols - 1)) / cols;
+  const height = (16 - gap * (rows - 1)) / rows;
   let rects = '';
-  for (let r = 0; r < k; r++)
-    for (let c = 0; c < k; c++)
-      rects += `<rect x="${c * (size + gap)}" y="${r * (size + gap)}" width="${size}" height="${size}" rx="0.8" fill="currentColor"/>`;
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++)
+      rects += `<rect x="${c * (width + gap)}" y="${r * (height + gap)}" width="${width}" height="${height}" rx="0.8" fill="currentColor"/>`;
   return `<svg viewBox="0 0 16 16" width="16" height="16">${rects}</svg>`;
 }
 
@@ -575,7 +585,7 @@ $('#btnRefresh').addEventListener('click', () => {
   loadThumbnails();
 });
 $('#btnStop').addEventListener('click', () => {
-  for (let i = 0; i < 16; i++) setCell(i, null);
+  state.cells.forEach((_, i) => setCell(i, null));
   $('#viewTitle').textContent = 'Đã dừng xem';
 });
 // iPhone không hỗ trợ toàn màn hình cho phần tử trang -> ẩn nút, dùng phóng to ô thay thế

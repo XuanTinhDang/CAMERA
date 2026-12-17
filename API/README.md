@@ -71,8 +71,15 @@ tự dừng 5 giây sau khi không còn ai xem.
 
 ## Cấu hình
 
-Sửa `src/config/index.js` hoặc đặt biến môi trường: `PORT`, `WEB_ROOT`, `DB_SERVER`, `DB_PORT`, `DB_USER`,
-`DB_PASSWORD`, `DB_NAME`, `RTSP_MAIN_PATH`, `RTSP_SUB_PATH`.
+Trong thư mục `API`, dùng tài khoản Windows chạy CAMERA để lưu thông tin SQL Server và khóa ký phiên vào kho DPAPI:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\secrets.ps1 -Action SetDatabase
+```
+
+Kho nằm tại `%LOCALAPPDATA%\CameraViewer\secrets.dpapi`. Khởi động lại CAMERA sau khi cập nhật thông tin kết nối.
+Có thể ghi đè cấu hình SQL qua `DB_SERVER`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` và cấu hình ứng dụng qua
+`PORT`, `WEB_ROOT`, `RTSP_MAIN_PATH`, `RTSP_SUB_PATH`.
 
 SQL Server được kết nối qua cổng 1433 thay vì tên instance `SQLEXPRESS`, vì dịch vụ SQL Server Browser không chạy.
 

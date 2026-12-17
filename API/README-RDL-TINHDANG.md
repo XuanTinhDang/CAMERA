@@ -71,8 +71,7 @@ tự dừng 5 giây sau khi không còn ai xem.
 
 ## Cấu hình
 
-Sửa `src/config/index.js` hoặc đặt biến môi trường: `PORT`, `WEB_ROOT`, `DB_SERVER`, `DB_PORT`, `DB_USER`,
-`DB_PASSWORD`, `DB_NAME`, `RTSP_MAIN_PATH`, `RTSP_SUB_PATH`.
+Thông tin kết nối SQL Server và khóa ký phiên dùng chung kho DPAPI của CAMERA. Xem [phần cấu hình](README.md#cấu-hình) để cập nhật.
 
 SQL Server được kết nối qua cổng 1433 thay vì tên instance `SQLEXPRESS`, vì dịch vụ SQL Server Browser không chạy.
 
